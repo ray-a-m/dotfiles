@@ -27,7 +27,7 @@
 
   // No GUI path to logout: a logout drops to the white SDDM greeter. The
   // stock system submenu stays routable, so hide its logout row too.
-  "system.logout": {"icon": "󰍃", "label": "Logout", "action": "omarchy-system-logout", "when": "false"},
+  "system.logout": {"icon": "󰍃", "label": "Logout", "action": "omarchy-system logout", "when": "false"},
 
   // Custom root menu
   "mail": {"icon": "󰇮", "label": "Mail"},
@@ -111,8 +111,8 @@
   // stray Enter or `l` cannot power the machine off.
   "power.restart": {"icon": "󰜉", "label": "Restart"},
   "power.restart.cancel": {"icon": "", "label": "Cancel", "target": "power"},
-  "power.restart.yes": {"icon": "󰜉", "label": "Yes", "action": "omarchy-system-reboot"},
+  "power.restart.yes": {"icon": "󰜉", "label": "Yes", "action": "omarchy-system reboot"},
   "power.shutdown": {"icon": "󰐥", "label": "Shutdown"},
   "power.shutdown.cancel": {"icon": "", "label": "Cancel", "target": "power"},
-  "power.shutdown.yes": {"icon": "󰐥", "label": "Yes", "action": "omarchy-system-shutdown"}
+  "power.shutdown.yes": {"icon": "󰐥", "label": "Yes", "action": "omarchy-system shutdown"}
 }
