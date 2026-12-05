@@ -1,18 +1,17 @@
 {
   "bar": {
     "centerAnchor": "",
+    "id": "raymond.bar",
     "layout": {
       "center": [
         {
-          "id": "io.github.guiestrela.omarchy-google-calendar-clock",
           "calendarColorMode": "google",
-          "calendarNotified": "{\"4a192535-6284-4e8f-9533-86adf40bb93d@caldir|5\":\"2026-08-30T17:54:59.589Z\",\"4a192535-6284-4e8f-9533-86adf40bb93d@caldir|0\":\"2026-08-30T17:59:59.585Z\"}",
+          "calendarNotified": "{}",
           "format": "dddd M/d, h:mm AP",
           "formatAlt": "d MMMM 'W'ww yyyy",
-          "verticalFormat": "h\n\u2014\nmm\nAP"
-        },
-        {
-          "id": "omarchy.keyboard-layout"
+          "id": "io.github.guiestrela.omarchy-google-calendar-clock",
+          "lastCalendarPull": "2026-09-09T20:13:53.833Z",
+          "verticalFormat": "h\n—\nmm\nAP"
         },
         {
           "id": "omarchy.weather"
@@ -21,12 +20,17 @@
           "id": "omarchy.system-update"
         }
       ],
+      "centerBegin": [],
+      "centerEnd": [],
       "left": [
         {
           "id": "raymond.workspaces-numpad"
         }
       ],
       "right": [
+        {
+          "id": "omarchy.keyboard-layout"
+        },
         {
           "id": "raymond.tray"
         },
@@ -40,6 +44,9 @@
           "id": "omarchy.network"
         },
         {
+          "id": "omarchy.mv7plus"
+        },
+        {
           "id": "omarchy.audio"
         },
         {
@@ -48,22 +55,26 @@
         {
           "id": "omarchy.power"
         }
-      ]
+      ],
+      "tray": []
     },
     "position": "top",
-    "transparent": true,
-    "id": "raymond.bar"
+    "transparent": true
+  },
+  "cloneSourceRestores": [
+    "raymond.menu"
+  ],
+  "disabledPlugins": [
+    "omarchy.menu"
+  ],
+  "dock": {
+    "background": "none",
+    "visibility": "hidden"
   },
   "plugins": [
     {
       "id": "raymond.menu"
     }
   ],
-  "version": 1,
-  "disabledPlugins": [
-    "omarchy.menu"
-  ],
-  "cloneSourceRestores": [
-    "raymond.menu"
-  ]
+  "version": 1
 }

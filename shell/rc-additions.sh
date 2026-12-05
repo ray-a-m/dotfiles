@@ -1170,6 +1170,7 @@ update() {
     ((n)) && echo "pacnew:  $n unmerged -- merge these BEFORE the update"
 
     pacman -Q emacs-wayland 2>/dev/null >"$state/emacs.before"
+    ls "$HOME/.local/state/omarchy/toggles/hypr" 2>/dev/null >"$state/toggles.before"
   }
 
   _update_postflight() {
@@ -1198,6 +1199,27 @@ update() {
        ! diff -q "$state/emacs.before" <(pacman -Q emacs-wayland 2>/dev/null) >/dev/null; then
       echo "emacs: version changed -- running the config gate (check.sh)"
       (cd ~/.config/emacs && ./check.sh) 2>&1 | tail -5
+    fi
+
+    # The raymond.* shell plugins are forks of stock ones. When an update
+    # removes a type a fork uses, the shell loads the stock plugin instead and
+    # says so only in the journal (4.6.0: the stock bar and its white mist).
+    # Read what the running shell logged since it last started.
+    f=$(journalctl --user -b -t omarchy-shell -o cat --no-pager 2>/dev/null |
+      awk '/Configuration Loaded/ { buf = "" } { buf = buf "\n" $0 } END { print buf }' |
+      grep -E 'failed to load|plugins/raymond\.[^ ]*: .*(is not a type|is not installed|Cannot assign)' |
+      sort -u | head -5)
+    if [[ -n $f ]]; then
+      echo "shell: a forked plugin did not load -- the stock one is on screen"
+      printf '%s\n' "$f" | sed 's/^ */  /' | cut -c1-200
+    fi
+
+    # A Hyprland toggle the update added loads after the hypr config and can
+    # override it (4.6.0: dock-glassy.lua changed the blur).
+    if [[ -f $state/toggles.before ]]; then
+      f=$(ls "$HOME/.local/state/omarchy/toggles/hypr" 2>/dev/null |
+        grep -vxFf "$state/toggles.before")
+      [[ -n $f ]] && printf 'hypr toggle added by the update: %s\n' $f
     fi
 
     for f in "${repos[@]}"; do
