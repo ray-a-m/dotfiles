@@ -834,8 +834,30 @@ Item {
   function refreshTransparentForeground() {
     if (!requestedTransparent || transparentForegroundProc.running) return
 
+    // Omarchy 4.6 answers "mist" when neither theme colour reads well on the
+    // wallpaper strip, and the stock bar then lays a white haze behind
+    // itself. The pills have no haze, so on "mist" pick the colour here: the
+    // one of the two with more contrast against the strip's mean luminance.
     transparentForegroundProc.command = [
-      "omarchy-bar-text-color",
+      "sh", "-c", `
+        answer=$(omarchy-bar-text-color "$1" "$2" "$3" "$4")
+        if [ "$answer" != mist ]; then printf '%s\n' "$answer"; exit; fi
+        # The wallpaper as the screen shows it (scaled to cover, centred),
+        # then the strip under the bar.
+        screen=$(hyprctl monitors -j 2>/dev/null | jq -r '.[0] | "\\(.width / .scale | floor)x\\(.height / .scale | floor)"' 2>/dev/null)
+        case $screen in *[!0-9x]*|"") screen=1920x1080 ;; esac
+        case $1 in
+          top) strip="-gravity North -crop 100%x4%+0+0" ;;
+          bottom) strip="-gravity South -crop 100%x4%+0+0" ;;
+          left) strip="-gravity West -crop 3%x100%+0+0" ;;
+          *) strip="-gravity East -crop 3%x100%+0+0" ;;
+        esac
+        lum() { magick "$@" -colorspace LinearGray -format '%[fx:mean]' info: 2>/dev/null; }
+        bg=$(lum "$(readlink -f "$HOME/.local/state/omarchy/current/background")[0]" -resize "$screen^" -gravity center -extent "$screen" $strip +repage)
+        awk -v bg="$bg" -v a="$(lum xc:"$3")" -v b="$(lum xc:"$4")" -v ca="$3" -v cb="$4" '
+          function cr(x, y) { return x > y ? (x + 0.05) / (y + 0.05) : (y + 0.05) / (x + 0.05) }
+          BEGIN { if (bg == "") print ca; else print (cr(a, bg) >= cr(b, bg) ? ca : cb) }'
+      `, "bar-text-color",
       root.position,
       String(root.barSize),
       colorHex(root.themeForeground),
@@ -998,13 +1020,7 @@ Item {
     // reveal has to rebuild them — new surface, re-shaped glyphs, re-uploaded
     // textures — which measures ~150ms against ~20ms to tear down. Parking
     // keeps the surface alive, so showing is only a margin change.
-    visible: !remapGuard.remapping
     exclusionMode: root.barHidden ? ExclusionMode.Ignore : ExclusionMode.Auto
-
-    ScreenMoveRemap {
-      id: remapGuard
-      window: barWindow
-    }
 
     // Pill fork: float the pills a hair off the screen edge (the GlassPill
     // bar sat at margins.top=8). Applies on the bar's own edge; the auto
