@@ -27,6 +27,14 @@ require("hypr.windows")
 -- Toggle config flags dynamically.
 require("default.hypr.toggles")
 
+-- The toggles load after the files above, and a Glassy toggle (dock, bar,
+-- windows) calls default/hypr/glass.lua, which sets its own blur: brightness
+-- 0.75, 2 passes. Omarchy 4.6.0 turned the dock's on by itself, and every
+-- translucent surface went darker. Load the look again, so it is the last
+-- word on blur whatever the toggles do.
+package.loaded["hypr.looknfeel"] = nil
+require("hypr.looknfeel")
+
 -- Default browser for keybind-launched GUI apps that consult $BROWSER
 -- (shell rc-additions.sh sets the same for terminal-launched apps).
 hl.env("BROWSER", "firefox")

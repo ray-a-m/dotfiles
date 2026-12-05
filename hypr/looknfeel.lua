@@ -46,6 +46,14 @@ hl.config({
       -- vibrancy.
       brightness = 1.0,
       contrast = 1.0,
+      -- Stated, though they are Hyprland's defaults: Omarchy's Glassy
+      -- toggles (default/hypr/glass.lua) set all five, so a value left
+      -- unstated here stays theirs after hyprland.lua loads this file again.
+      noise = 0.0117,
+      vibrancy = 0.1696,
+      vibrancy_darkness = 0.0,
+      xray = false,
+      popups = false,
       -- Required for blur to apply through translucent windows, not just
       -- fully-transparent layer shells.
       ignore_opacity = true,
