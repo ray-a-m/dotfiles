@@ -151,13 +151,16 @@ _org_export_body() {
 }
 
 # Regenerate a website page's HTML into research-public from its org
-# source.  Same shape as _org_export_body: emacs -Q, no daemon, the
-# export module carries everything the batch path needs.
+# source.  Same shape as _org_export_body: emacs -Q, no daemon.  The
+# export module ships with an empty list of sites; the rm-site module
+# fills it, so the batch path loads that module too.  Without it every
+# page fails with "Not a website page".
 _org_export_site() {
-  local org="$1"
+  local org="$1" rt="$HOME/.config/emacs/runtime"
   [[ -f "$org" ]] || return 0
   command emacs -Q --batch \
-    -l "$HOME/.config/emacs/runtime/lisp/org-site-export.el" \
+    -L "$rt/modules" -L "$rt/lisp" \
+    -l "$rt/lisp/org-site-export.el" -l rm-site \
     --eval "(rm/org-site-export-file \"$org\")"
 }
 
