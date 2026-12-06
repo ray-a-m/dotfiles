@@ -14,6 +14,10 @@ omarchy_preinstalled_bindings = false
 -- Load Omarchy defaults.
 require("default.hypr.omarchy")
 
+-- One set of workspaces 1-10 for every monitor, in place of Omarchy's block
+-- of ten for each. Directly after the defaults, before a reload can reconcile.
+require("hypr.workspaces")
+
 -- Personal overrides, loaded after the defaults so they win.
 -- monitors.lua and local.lua are machine-local plain files in
 -- ~/.config/hypr (seeded by install.sh); the rest are dotfiles symlinks.

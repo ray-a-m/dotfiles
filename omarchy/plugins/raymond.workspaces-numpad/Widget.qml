@@ -14,11 +14,8 @@
 // Hyprland.workspaces only contains workspaces that Hyprland keeps alive
 // (those with windows + any currently-active workspace on a monitor).
 //
-// Omarchy 4.5 gave every monitor a block of ten workspace ids of its own (the
-// laptop panel 1-10, the next monitor 11-20; see
-// default/hypr/monitor-workspaces.lua). A cell is therefore a slot, not an id:
-// slot 5 is workspace 5 on the laptop panel and workspace 15 on the dock
-// monitor. The block lookup below follows the stock omarchy.workspaces widget.
+// A cell is a workspace id: hypr/workspaces.lua turns off Omarchy's block of
+// ten ids for each monitor, so workspace 5 is cell 5 on every screen.
 //
 // Cells touch (spacing 0); the 1 px per-cell border supplies the visible
 // grid lines between adjacent cells — no enclosing chrome, the 3×3
@@ -27,7 +24,6 @@
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
-import Quickshell.Io
 import qs.Commons
 import qs.Ui
 
@@ -38,8 +34,6 @@ BarWidget {
   // Row-major numpad order.
   readonly property var numpadIds: [7, 8, 9, 4, 5, 6, 1, 2, 3]
 
-  readonly property int slots: 10
-
   // The monitor this bar is on.
   readonly property var monitor: {
     var window = root.QsWindow.window
@@ -48,38 +42,8 @@ BarWidget {
   }
   readonly property string monitorName: root.monitor ? root.monitor.name : ""
 
-  // Connector -> block, from the state file Hyprland keeps.
-  property var blocks: ({})
-
-  function readBlocks(text) {
-    var next = {}
-    var lines = String(text || "").split("\n")
-    for (var i = 0; i < lines.length; i++) {
-      var fields = lines[i].split("\t")
-      if (fields.length >= 3 && fields[1] !== "") next[fields[1]] = parseInt(fields[0], 10)
-    }
-    root.blocks = next
-  }
-
-  FileView {
-    path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/omarchy/monitor-workspaces"
-    watchChanges: true
-    printErrors: false
-    onFileChanged: reload()
-    onLoaded: root.readBlocks(text())
-    onLoadFailed: root.readBlocks("")
-  }
-
   readonly property int activeId: root.monitor && root.monitor.activeWorkspace
     ? root.monitor.activeWorkspace.id : -1
-
-  // Until Hyprland has written the file, the workspace the monitor shows is
-  // in its own block.
-  readonly property int block: {
-    var block = root.blocks[root.monitorName]
-    if (block !== undefined) return block
-    return root.activeId > 0 ? Math.floor((root.activeId - 1) / root.slots) : 0
-  }
 
   // The left section paints no pill (see Bar.qml), so the grid is the whole
   // mark: three touching rows nearly filling the bar thickness.
@@ -137,7 +101,7 @@ BarWidget {
         id: cell
 
         required property int modelData
-        readonly property int workspaceId: root.block * root.slots + modelData
+        readonly property int workspaceId: modelData
         readonly property var ws: root.workspaceById(workspaceId)
         readonly property bool focused: root.activeId === workspaceId
         readonly property bool exists: ws !== null
