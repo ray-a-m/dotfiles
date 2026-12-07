@@ -189,6 +189,16 @@ _pub_pull() {
   fi
 }
 
+# The homelab copies and provenance tags are deliberately non-fatal while
+# GitHub remains the public destination. Keep that distinction, but end a
+# successful local/GitHub publish with one unmistakable summary when a
+# server-side step did not run.
+_publish_server_warning() {
+  local skipped="$1"
+  [[ -z "$skipped" ]] && return 0
+  echo "publish: WARNING — local/GitHub publish completed; server steps skipped: $skipped"
+}
+
 publish() {
   local name="$1"
   if [[ -z "$name" ]]; then
@@ -221,6 +231,7 @@ publish() {
       fi
       (
         set -e
+        local server_steps_skipped=""
         _pub_pull "$site_dest"
         _pub_pull "$site_src"
         # Pages only -- shared/ is config.  Each page is git-added by its
@@ -280,7 +291,9 @@ publish() {
           echo "publish: site staged to edge:/srv/www/personal"
         else
           echo "publish: note — server unreachable, staging copy skipped"
+          server_steps_skipped="edge staging copy"
         fi
+        _publish_server_warning "$server_steps_skipped"
       )
       return $?
       ;;
@@ -378,6 +391,7 @@ publish() {
   fi
   (
     set -e
+    local server_steps_skipped=""
     _pub_pull "$HOME/scholarship/research-public"
     cd "$src_dir"
     if [[ "$name" == dissertation ]]; then
@@ -437,7 +451,9 @@ publish() {
          "git --git-dir=/srv/git/research-wip.git tag -f '$tag' &&
           git --git-dir=/srv/git/research-wip.git push -q --force origin 'refs/tags/$tag'"; then
       echo "publish: note — server unreachable, provenance tag $tag skipped"
+      server_steps_skipped="provenance tag $tag"
     fi
+    _publish_server_warning "$server_steps_skipped"
   )
 }
 
