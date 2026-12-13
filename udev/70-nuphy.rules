@@ -1,0 +1,9 @@
+# NuPhy keyboards: let the user at the seat open the raw HID device.
+#
+# NuPhyIO, NuPhy's configurator, is a web page that talks to the keyboard
+# through WebHID in a Chromium browser.  The hidraw node is root-only by
+# default, so the page finds no keyboard without this rule.  19f5 is
+# NuPhy's USB vendor id (receiver and cable).  uaccess gives the node to
+# the user who is logged in at the machine, and to no one else; the rule
+# must sort before 73-seat-late.rules for the tag to take effect.
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="19f5", TAG+="uaccess"
