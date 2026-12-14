@@ -69,7 +69,7 @@
   ],
   "dock": {
     "background": "none",
-    "visibility": "hidden"
+    "visibility": "off"
   },
   "plugins": [
     {
