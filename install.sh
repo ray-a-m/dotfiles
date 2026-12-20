@@ -69,7 +69,7 @@ install_linux_deps() {
             ;;
         pacman)
             sudo pacman -S --needed --noconfirm \
-                neovim emacs-wayland nodejs-lts-jod npm zoxide fzf github-cli zathura zathura-pdf-mupdf texlive-meta texlab kitty tmux cmus yazi glow jq rclone ddgr quickshell eza keyd syncthing \
+                neovim emacs-wayland nodejs-lts-jod npm zoxide fzf github-cli zathura zathura-pdf-mupdf texlive-meta texlab kitty tmux yazi glow jq rclone ddgr quickshell eza keyd syncthing \
                 pandoc-cli qpdf aspell aspell-en ttf-jetbrains-mono-nerd ttf-liberation ttf-roboto-mono \
                 zsh zsh-autosuggestions zsh-syntax-highlighting \
                 bitwarden bitwarden-cli
@@ -244,15 +244,6 @@ fi
 # raymond.bar plugin, symlinked with the other omarchy plugins below). The
 # quickshell/ dir stays in the repo as pre-Quattro reference only, so no
 # ~/.config/quickshell symlink is created anymore.
-
-if [ -d "$DOTFILES_DIR/cmus" ]; then
-    echo "==> Symlinking cmus config"
-    mkdir -p ~/.config/cmus
-    for src in "$DOTFILES_DIR"/cmus/*; do
-        [ -e "$src" ] || continue
-        ln -sfn "$src" ~/.config/cmus/"$(basename "$src")"
-    done
-fi
 
 # herdr config. Per-file (not dir-level) because ~/.config/herdr/ also holds
 # runtime state — sockets, logs, session.json — that must stay machine-local.

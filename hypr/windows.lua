@@ -1,12 +1,9 @@
 -- Window and layer rules. Loaded after Omarchy's defaults, so rules here
 -- override or extend them. Port of the pre-Quattro windows.conf.
 
--- Pin special-workspace inhabitants to their workspaces. The kitty --class
--- tag in autostart.lua/music.sh makes the cmus rule target the right
--- window; Spotify is the regular desktop client (class "Spotify"). Both
--- get pulled back if ever moved.
+-- Pin Spotify (the regular desktop client, class "Spotify") to the music
+-- special workspace. The rule pulls it back if it is ever moved.
 o.window("^[Ss]potify$", { workspace = "special:music silent" })
-o.window("^cmus$", { workspace = "special:music silent" })
 
 -- Pill-fork omarchy bar (raymond.bar plugin): the bar window is fully
 -- transparent and each section paints a translucent pill. Without
