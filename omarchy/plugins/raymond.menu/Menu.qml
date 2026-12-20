@@ -192,10 +192,12 @@ Item {
 
   // Height the card can devote to rows before running off the screen — or
   // past the frozen top edge once a search has pinned the card in place.
-  // Uses panel.cardTop rather than effectiveCardTop: the centered top is
-  // derived from the card height, which this value feeds.
+  // Clone patch: measures from effectiveCardTop. Stock measures from the
+  // screen edge because its centered top comes from the card height; here
+  // the top is a fixed line (centeredTop), and a list measured from the
+  // screen edge ran past the bottom of a 1080 panel.
   function availableRowsHeight() {
-    var top = panel.cardTop >= 0 ? panel.cardTop : Style.gapsOut
+    var top = panel.effectiveCardTop
     var available = panel.height - top - Style.gapsOut - root.contentMargin * 2 - (root.typingMenu ? root.headerHeight + root.contentSpacing : 0)
     // The frozen ceiling only pins the card while a search resizes it; a
     // drilldown into a longer static menu (System) grows the card downward
