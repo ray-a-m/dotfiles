@@ -35,7 +35,7 @@ function normalizeItem(id, raw) {
     aliases: aliases,
     when: value.when || "",
     checked: value.checked || "",
-    // clone patch: the command the "+" key runs while this menu is open.
+    // clone patch: the command the "+" key runs on this row or in this menu.
     create: value.create || ""
   }
 }
