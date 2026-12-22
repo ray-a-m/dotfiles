@@ -795,6 +795,10 @@ Item {
       opened = false
       filterText = ""
       if (root.appLibrary) root.appLibrary.launch(appId, label)
+    } else if (root.item(row.itemId) && root.item(row.itemId).stay) {
+      // clone patch: a `stay` row runs and leaves the menu open (the
+      // Refresh row of Writing: the new rows show in place).
+      root.runAction(row.action)
     } else {
       root.applySelected(row.itemId, row.action)
     }
@@ -831,17 +835,6 @@ Item {
     opened = false
     filterText = ""
     root.finishRequest(value)
-  }
-
-  // clone patch: what "+" runs. A row under the cursor that has a `create`
-  // command wins; a row with none (a file) gives way to the open menu.
-  function createCommand() {
-    if (root.cursorActive && root.selectedIndex >= 0 && root.selectedIndex < displayModel.count) {
-      var row = root.item(displayModel.get(root.selectedIndex).itemId)
-      if (row && row.create) return row.create
-    }
-    var menu = root.item(root.activeMenu)
-    return menu && menu.create ? menu.create : ""
   }
 
   function applySelected(id, action) {
@@ -1273,12 +1266,11 @@ Item {
             // "/" enters search in a vim-key menu (clone patch).
             root.searchActive = true
             event.accepted = true
-          } else if (!root.typingMenu && event.text === "+" && root.createCommand()) {
-            // "+" makes one more of what a menu holds (clone patch): the
-            // `create` command of the row under the cursor runs, or else
-            // that of the open menu, as a row's action does. drive-menu
-            // puts one on each Writing folder.
-            root.applySelected(root.activeMenu, root.createCommand())
+          } else if (!root.typingMenu && event.text === "+" && root.item(root.activeMenu) && root.item(root.activeMenu).create) {
+            // "+" makes one more of what the open menu holds (clone patch):
+            // the menu's `create` command runs, as a row's action does.
+            // drive-menu puts one on each Writing folder.
+            root.applySelected(root.activeMenu, root.item(root.activeMenu).create)
             event.accepted = true
           } else if (!root.typingMenu && event.text && event.text.length === 1 && event.modifiers === Qt.NoModifier && "hjkl".indexOf(event.text) >= 0) {
             // Vim navigation in static menus (clone patch).
