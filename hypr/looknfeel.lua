@@ -12,14 +12,14 @@ hl.config({
     -- is global. With the active border at alpha 0, the size only affects
     -- the *visible* (inactive) line — focused windows get 2 px of
     -- transparent wallpaper-showthrough between content and gap, which
-    -- reads as a clean thin edge, and inactive windows get a 2 px black
+    -- reads as a clean thin edge, and inactive windows get a 3 px black
     -- band that pairs with the inactive shadow (decoration block) into a
-    -- noticeable but not overbearing frame.
-    border_size = 2,
+    -- noticeable but not overbearing frame.  3 px since 2026-12-22 (was 2).
+    border_size = 3,
 
     col = {
       -- Active: fully transparent — the focused window appears unbordered.
-      -- Inactive: solid black, ~2 px thick (see border_size above).
+      -- Inactive: solid black, ~3 px thick (see border_size above).
       active_border = "rgba(00000000)",
       inactive_border = "rgba(000000ff)",
     },
@@ -71,7 +71,7 @@ hl.config({
     -- identical — defeating the transparent active_border setup above.
     -- Active: fully transparent (no shadow → focused window reads as
     -- truly chromeless). Inactive: solid black, slight offset so it
-    -- pairs with the 2 px black border into a single ~4 px frame.
+    -- pairs with the 3 px black border into a single ~5 px frame.
     shadow = {
       enabled = true,
       color = "rgba(00000000)",
