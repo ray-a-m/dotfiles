@@ -1262,6 +1262,12 @@ Item {
             // "/" enters search in a vim-key menu (clone patch).
             root.searchActive = true
             event.accepted = true
+          } else if (!root.typingMenu && event.text === "+" && root.item(root.activeMenu) && root.item(root.activeMenu).create) {
+            // "+" makes one more of what the open menu holds (clone patch):
+            // the menu's `create` command runs, as a row's action does.
+            // drive-menu puts one on each Writing folder.
+            root.applySelected(root.activeMenu, root.item(root.activeMenu).create)
+            event.accepted = true
           } else if (!root.typingMenu && event.text && event.text.length === 1 && event.modifiers === Qt.NoModifier && "hjkl".indexOf(event.text) >= 0) {
             // Vim navigation in static menus (clone patch).
             if (event.text === "j") root.select(1)
