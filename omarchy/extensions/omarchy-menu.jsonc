@@ -76,32 +76,10 @@
   "power": {"icon": "", "label": "System"},
   "power.style": {"icon": "", "label": "Style", "target": "appearance"},
 
-  // Wallpapers for the current theme, one row per file in
-  // dotfiles-private/omarchy/backgrounds/<theme>/ (videos in Git LFS). The
-  // stock Style > Background picker is image-only, so this is the only GUI
-  // path to a video. Each row calls omarchy-bg-video-set (omarchy/bin/),
-  // which records the choice, sets the matching still as the lock-screen
-  // image, and re-fires the theme-set hook. The ✓ marks the recorded
-  // choice. A new video = drop the file (plus its -static still) in the
-  // backgrounds dir and add a row here. A still-only wallpaper (Bliss) is
-  // a plain image there with no video; the hook then runs no mpvpaper.
-  //
-  // Live / Still pick whether the chosen video plays (mpvpaper) or its
-  // still frame is the wallpaper. The mode is a per-machine toggle
-  // (toggles/video-wallpaper-off), so a laptop that cannot afford the
-  // decoder keeps the same pictures without the videos being touched.
-  "power.wallpaper": {"icon": "", "label": "Wallpaper", "aliases": ["video", "background"]},
-  "power.wallpaper.live": {"icon": "", "label": "Live", "checked": "! omarchy-toggle-enabled video-wallpaper-off", "action": "omarchy-bg-video-set --live"},
-  "power.wallpaper.still": {"icon": "", "label": "Still", "checked": "omarchy-toggle-enabled video-wallpaper-off", "action": "omarchy-bg-video-set --still"},
-  "power.wallpaper.mornye": {"icon": "", "label": "Mornye", "checked": "[[ $(readlink \"$HOME/.local/state/omarchy/current/background-video\") == */mornye.* ]]", "action": "omarchy-bg-video-set mornye"},
-  "power.wallpaper.beyond-the-rolling-hills": {"icon": "", "label": "Beyond the Rolling Hills", "checked": "[[ $(readlink \"$HOME/.local/state/omarchy/current/background-video\") == */beyond-the-rolling-hills.* ]]", "action": "omarchy-bg-video-set beyond-the-rolling-hills"},
-  "power.wallpaper.genshin-impact-landscape": {"icon": "", "label": "Genshin Impact Landscape", "checked": "[[ $(readlink \"$HOME/.local/state/omarchy/current/background-video\") == */genshin-impact-landscape.* ]]", "action": "omarchy-bg-video-set genshin-impact-landscape"},
-  "power.wallpaper.green-meadow-under-blue-sky": {"icon": "", "label": "Green Meadow Under Blue Sky", "checked": "[[ $(readlink \"$HOME/.local/state/omarchy/current/background-video\") == */green-meadow-under-blue-sky.* ]]", "action": "omarchy-bg-video-set green-meadow-under-blue-sky"},
-  "power.wallpaper.green-tree": {"icon": "", "label": "Green Tree", "checked": "[[ $(readlink \"$HOME/.local/state/omarchy/current/background-video\") == */green-tree.* ]]", "action": "omarchy-bg-video-set green-tree"},
-  "power.wallpaper.palm-arch-paradise": {"icon": "", "label": "Palm Arch Paradise", "checked": "[[ $(readlink \"$HOME/.local/state/omarchy/current/background-video\") == */palm-arch-paradise.* ]]", "action": "omarchy-bg-video-set palm-arch-paradise"},
-  "power.wallpaper.sunlight-bamboos": {"icon": "", "label": "Sunlight Bamboos", "checked": "[[ $(readlink \"$HOME/.local/state/omarchy/current/background-video\") == */sunlight-bamboos.* ]]", "action": "omarchy-bg-video-set sunlight-bamboos"},
-  "power.wallpaper.zen-bamboo-forest": {"icon": "", "label": "Zen Bamboo Forest", "checked": "[[ $(readlink \"$HOME/.local/state/omarchy/current/background-video\") == */zen-bamboo-forest.* ]]", "action": "omarchy-bg-video-set zen-bamboo-forest"},
-  "power.wallpaper.bliss": {"icon": "", "label": "Bliss", "checked": "[[ $(readlink \"$HOME/.local/state/omarchy/current/background-video\") == */bliss.* ]]", "action": "omarchy-bg-video-set bliss"},
+  // The wallpaper is chosen with the stock picker: Style > Background. It
+  // lists the pictures in ~/.config/omarchy/backgrounds/<theme>/ (linked
+  // from dotfiles-private) and in the theme itself. The custom Wallpaper
+  // rows went with the video wallpapers (2026-12-23).
   "power.screensaver": {"parent": "unlisted", "icon": "󱄄", "label": "Screensaver", "action": "omarchy-launch-screensaver force"},
   "power.lock": {"icon": "", "label": "Lock", "action": "omarchy-system-lock"},
   "power.suspend": {"icon": "󰒲", "label": "Suspend", "when": "! omarchy-toggle-enabled suspend-off", "action": "systemctl suspend"},

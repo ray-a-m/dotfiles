@@ -44,11 +44,6 @@ if command -v eza >/dev/null 2>&1; then
     alias lt='eza --tree --level=2 --group-directories-first'
 fi
 
-# Restart the wallpaper (mpvpaper for video themes, swaybg otherwise) by
-# re-running the omarchy theme-set hook. Instant recovery when mpvpaper
-# crashes; wallpaper-watchdog.timer (systemd user) also auto-heals within ~30s.
-alias wallpaper="omarchy-hook theme-set"
-
 # Regenerate a document's .tex build artifacts (body + driver) from its org
 # source where one exists — org is the authoring surface for everything in
 # research-wip; the .tex are gitignored artifacts.  emacs -Q on purpose: no

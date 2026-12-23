@@ -10,11 +10,5 @@ end)
 -- Bar: the omarchy-shell bar (decided 2026-08-14; GlassPill retired with
 -- Quattro). Customizations live in the shell config, not here.
 
--- Video wallpaper: the omarchy-shell background plugin renders images only.
--- The theme-set hook spawns mpvpaper when the theme's wallpaper is a video
--- (and the shell's static background stays underneath as fallback art).
--- Re-run it after login so video backgrounds come up without a theme switch.
-o.exec_on_start("sleep 2 && omarchy-hook theme-set")
-
 -- Spotify is NOT autostarted: music.sh launches it into special:music on
 -- demand.

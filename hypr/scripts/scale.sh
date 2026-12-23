@@ -12,10 +12,6 @@
 # surfaces the mismatch in the notification so the operator knows to try a
 # different value rather than stepping past it blindly.
 #
-# After each scale change, re-run the omarchy theme-set hook: re-keywording
-# the monitor destroys mpvpaper's surface (and swaybg's, in non-video
-# themes) without re-attaching, so we relaunch the appropriate daemon.
-#
 # Args:
 #   $1 = "up" | "down"  (default: "up")
 # Env:
@@ -74,11 +70,5 @@ if [ "$actual_norm" = "$new" ]; then
 else
   msg="${new}x rejected (kept ${actual_norm}x — try a nearby value)"
 fi
-
-# Re-keywording monitor destroys the wallpaper surface even when the scale
-# value itself was rejected — restart the daemon regardless.
-sleep 0.1
-omarchy-hook theme-set >/dev/null 2>&1 &
-disown
 
 notify-send -t 1500 "Display scale" "$msg"

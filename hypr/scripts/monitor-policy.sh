@@ -89,7 +89,8 @@ internal_is_disabled() {
     [[ "$(hyprctl monitors all -j | jq -r --arg i "$1" '.[] | select(.name == $i) | .disabled')" == "true" ]]
 }
 
-# Disable the internal panel in a SINGLE reload. A decomposed transition — drop
+# Disable the internal panel in a SINGLE reload. (mpvpaper, named below, was
+# the video wallpaper daemon; it is gone since 2026-12-23, the rule stays.) A decomposed transition — drop
 # one rule, reload, write the next, reload — briefly leaves eDP-1 as an
 # independent output, and mpvpaper (video wallpaper, globs '*' = every output)
 # starts spawning a surface on it; disabling eDP-1 mid-spawn made mpvpaper drop

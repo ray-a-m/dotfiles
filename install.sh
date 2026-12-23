@@ -409,6 +409,15 @@ if [ "$OS" = "Linux" ] && [ -d "$DOTFILES_DIR/systemd" ]; then
             rm -f "$USER_UNIT_DIR/$name"
             cp "$src" "$USER_UNIT_DIR/$name"
         done
+        # Units this repo no longer ships. They are copies, so the orphan
+        # sweep at the end cannot see them. The wallpaper watchdog went with
+        # the video wallpapers (2026-12-23): the Omarchy shell paints the
+        # background and looks after its own surfaces.
+        for name in wallpaper-watchdog.timer wallpaper-watchdog.service; do
+            [ -e "$USER_UNIT_DIR/$name" ] || continue
+            systemctl --user disable --now "$name" 2>/dev/null || true
+            rm -f "$USER_UNIT_DIR/$name"
+        done
         systemctl --user daemon-reload 2>/dev/null || true
         for src in "$DOTFILES_DIR"/systemd/user/*.service "$DOTFILES_DIR"/systemd/user/*.timer; do
             [ -e "$src" ] || continue
@@ -441,13 +450,6 @@ if [ "$OS" = "Linux" ]; then
     if command -v yay &>/dev/null && ! pacman -Q zoom &>/dev/null; then
         echo "==> Installing Zoom from AUR"
         yay -S --noconfirm zoom
-    fi
-    # mpvpaper is required by omarchy/hooks/theme-set.d/wallpaper for any theme whose
-    # wallpaper is a video (e.g. mornye's mp4 wallpaper). Without it the
-    # hook silently fails and the wallpaper layer goes blank.
-    if command -v yay &>/dev/null && ! pacman -Q mpvpaper &>/dev/null; then
-        echo "==> Installing mpvpaper from AUR"
-        yay -S --noconfirm mpvpaper
     fi
     # Daily-driver apps that live in the AUR: Zotero (research library),
     # Beeper (all non-academic messaging -- unified chat, incl. self-hosted
@@ -604,8 +606,8 @@ for sub in hooks themes themed extensions plugins; do
 done
 
 # Omarchy helper commands. omarchy/bin/ holds scripts the menu and hooks
-# call by name (omarchy-bg-video-set: the System > Wallpaper rows), so they
-# go on PATH: ~/.local/bin is in the session environment that the shell's
+# call by name, so they go on PATH (the directory is empty since the
+# wallpaper picker went, 2026-12-23): ~/.local/bin is in the session environment that the shell's
 # menu inherits. Links, so the repo stays the source; the orphan sweep at
 # the end of this script removes a link whose script left the repo.
 if [ -d "$DOTFILES_DIR/omarchy/bin" ]; then
