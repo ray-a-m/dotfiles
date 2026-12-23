@@ -1102,11 +1102,20 @@ fi
 #   repos   migrations write through the ~/.config symlinks into the dotfiles
 #           working trees. A clean tree beforehand is what makes that
 #           write-through readable as a git diff.
+#   bloat   migrations also install programs (4.6.0: local AI apps, two more
+#           coding agents, podman). The postflight names every package the
+#           update added and removes the ones listed in
+#           omarchy/unwanted.packages, so "no" is said once per package and
+#           kept in git. It also names launcher entries and menu rows whose
+#           command went away with a removal.
+#   hermes  Hermes Desktop is a git checkout, outside pacman. gabriel-sync
+#           (dotfiles-private) moves it when Gabriel Core has moved.
 #
 # Usage: update           → preflight, update inside tmux, then postflight
 #        update -y        → the same, unattended (passes -y to omarchy update)
 #        update --check   → preflight report only; changes nothing
 #        update --post    → postflight only (re-run after a reboot)
+#        update --post -y → the same; removes unwanted packages unasked
 update() {
   local state="$HOME/.local/state/sysupdate"
   local repos=(~/code/dotfiles ~/code/dotfiles-private ~/code/emacs
@@ -1120,6 +1129,7 @@ update() {
   # Set by the preflight, read by the run: a boot-critical batch on battery
   # flips the confirmation from "press enter" to "type y".
   local risky=""
+  local unwanted="$HOME/code/dotfiles/omarchy/unwanted.packages"
   mkdir -p "$state"
 
   # Portable prompt: this file is sourced by both zsh and bash, and zsh's
@@ -1140,6 +1150,38 @@ update() {
 
   _update_pacnew() {
     find /etc -type f \( -name '*.pacnew' -o -name '*.pacsave' \) 2>/dev/null
+  }
+
+  # The names in the denylist, comments and blank lines dropped.
+  _update_unwanted_names() {
+    sed 's/#.*//' "$unwanted" 2>/dev/null | tr -d ' \t' | grep . | sort -u
+  }
+
+  # The denylisted packages that are installed now.
+  _update_unwanted() {
+    _update_unwanted_names | comm -12 - <(pacman -Qq | sort)
+  }
+
+  # True when a command line can no longer run: its command is gone, it is a
+  # wrapper script whose exec target is gone, or it starts a coding agent
+  # whose package is gone (the omarchy-agent wrapper itself always exists).
+  _update_dead() {
+    local line="$1" cmd cmd_path target agent
+    cmd=$(printf '%s\n' "$line" | awk '{
+      for (i = 1; i <= NF; i++) {
+        if ($i == "env" || $i ~ /^[A-Za-z_][A-Za-z0-9_]*=/) continue
+        gsub(/"/, "", $i); print $i; exit
+      }}')
+    [[ -z $cmd ]] && return 1
+    cmd_path=$(command -v -- "$cmd" 2>/dev/null) || return 0
+    case $line in
+      *"omarchy-agent --agent "*)
+        agent=${line#*--agent }; agent=${agent%% *}
+        [[ -x /usr/bin/$agent ]] || return 0 ;;
+    esac
+    [[ -f $cmd_path && $(head -c 2 "$cmd_path" 2>/dev/null) == '#!' ]] || return 1
+    target=$(sed -n 's/^exec \(\/[^ "]*\).*/\1/p' "$cmd_path" | head -1)
+    [[ -n $target && ! -e $target ]]
   }
 
   _update_preflight() {
@@ -1188,12 +1230,17 @@ update() {
     n=$(_update_pacnew | wc -l)
     ((n)) && echo "pacnew:  $n unmerged -- merge these BEFORE the update"
 
+    n=$(_update_unwanted | wc -l)
+    ((n)) && echo "unwanted: $n installed -- the postflight removes them"
+
+    pacman -Qqe | sort >"$state/explicit.before"
     pacman -Q emacs-wayland 2>/dev/null >"$state/emacs.before"
     ls "$HOME/.local/state/omarchy/toggles/hypr" 2>/dev/null >"$state/toggles.before"
   }
 
   _update_postflight() {
-    local f n
+    local f n noconfirm=""
+    [[ ${1:-} == -y ]] && noconfirm=--noconfirm
     echo
     echo "── postflight ────────────────────────────────────────"
 
@@ -1201,6 +1248,44 @@ update() {
       rm -f "$state/emacs.stopped"
       systemctl --user start emacs && echo "emacs: daemon restarted"
     fi
+
+    # What the update installed that was not here before. A name on the
+    # denylist is not news; it is removed just below.
+    if [[ -f $state/explicit.before ]]; then
+      f=$(pacman -Qqe | sort | comm -13 "$state/explicit.before" - |
+        grep -vxFf <(_update_unwanted_names) | tr '\n' ' ')
+      if [[ -n ${f// /} ]]; then
+        echo "new packages: $f"
+        echo "  to refuse one for good, add it to omarchy/unwanted.packages"
+      fi
+    fi
+
+    # The removal runs before the pdf-tools check on purpose: -s also takes
+    # dependencies nothing else needs, and that check is what would notice.
+    # (install.sh marks poppler-glib and qpdf explicit for the same reason.)
+    f=$(_update_unwanted)
+    if [[ -n $f ]]; then
+      echo "unwanted: $(printf '%s\n' "$f" | tr '\n' ' ')"
+      if [[ -t 0 ]]; then
+        printf '%s\n' "$f" | xargs -o sudo pacman -Rns $noconfirm ||
+          echo "  not removed -- see the pacman message above"
+      else
+        echo "  no terminal here -- run update --post in one to remove them"
+      fi
+    fi
+
+    # A removal can leave a launcher entry or a menu row that starts nothing.
+    # A row hidden with parent "unlisted" is already dealt with.
+    while IFS= read -r f; do
+      while IFS= read -r n; do
+        _update_dead "$n" && { echo "dead launcher entry: ${f##*/}"; break; }
+      done < <(sed -n 's/^Exec=//p' "$f")
+    done < <(find "$HOME/.local/share/applications" -maxdepth 1 -name '*.desktop' 2>/dev/null)
+    while IFS= read -r f; do
+      n=${f#*\"action\": \"}; n=${n%%\"*}
+      _update_dead "$n" && echo "dead menu row: $(printf '%s' "$f" | sed 's/^ *"\([^"]*\)".*/\1/') ($n)"
+    done < <(grep '"action": "' "$HOME/code/dotfiles/omarchy/extensions/omarchy-menu.jsonc" 2>/dev/null |
+      grep -v '"parent": "unlisted"')
 
     # pdf-tools ships a compiled epdfinfo linked against a versioned poppler.
     # A poppler soname bump breaks PDF viewing in Emacs until it is rebuilt.
@@ -1262,6 +1347,9 @@ update() {
       echo "rolled back?  pick the pre-update snapshot in the Limine boot menu"
     fi
     echo "log: /tmp/omarchy-update.log"
+
+    # Last, because it can take minutes when it has work to do.
+    command -v gabriel-sync >/dev/null 2>&1 && gabriel-sync
   }
 
   _update_run() {
@@ -1305,11 +1393,11 @@ update() {
 
   case "${1:-}" in
     --check) _update_preflight ;;
-    --post)  _update_postflight ;;
+    --post)  _update_postflight "${2:-}" ;;
     -y|"")
       _update_preflight
       _update_run "${1:-}" || return 1
-      _update_postflight
+      _update_postflight "${1:-}"
       ;;
     *) echo "update: unknown option $1" >&2; return 1 ;;
   esac

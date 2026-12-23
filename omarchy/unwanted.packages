@@ -1,0 +1,27 @@
+# Packages that Omarchy updates install and this setup does not want.
+# One name per line. The postflight of `update` removes each one that is
+# installed, so a later migration cannot bring it back for long.
+#
+# Only list a package that nothing here uses. A package that the `omarchy`
+# package itself requires (sway, greetd) cannot be removed and does not
+# belong in this file.
+
+# Local AI apps (Omarchy 4.6, 2026-12-04)
+fantasi
+flowtunes
+omarchy-local-ai
+
+# Coding agents other than Claude Code
+openai-codex
+pi-coding-agent
+playwright-cli
+
+# Containers
+podman
+
+# Viewers and extras. zathura and Emacs pdf-tools read PDFs here.
+papers
+omaview
+omarchy-screensaver
+omarchy-themes-loops
+kmscon

@@ -70,9 +70,15 @@ install_linux_deps() {
         pacman)
             sudo pacman -S --needed --noconfirm \
                 neovim emacs-wayland nodejs-lts-jod npm zoxide fzf github-cli zathura zathura-pdf-mupdf texlive-meta texlab kitty tmux yazi glow jq rclone ddgr quickshell eza keyd syncthing \
-                pandoc-cli qpdf aspell aspell-en ttf-jetbrains-mono-nerd ttf-liberation ttf-roboto-mono \
+                pandoc-cli qpdf poppler-glib aspell aspell-en ttf-jetbrains-mono-nerd ttf-liberation ttf-roboto-mono \
                 zsh zsh-autosuggestions zsh-syntax-highlighting \
                 bitwarden bitwarden-cli
+            # Emacs needs both (pdf-tools links poppler-glib, the Zotero
+            # engine calls qpdf), and on Omarchy each arrives only as a
+            # dependency of an app this setup may remove. --needed leaves
+            # that reason as it is, so mark them explicit or a removal
+            # takes them along.
+            sudo pacman -D --asexplicit qpdf poppler-glib >/dev/null
             ;;
         zypper)
             sudo zypper install -y neovim nodejs npm zoxide gh zathura texlive-scheme-full kitty tmux jq zsh zsh-autosuggestions zsh-syntax-highlighting

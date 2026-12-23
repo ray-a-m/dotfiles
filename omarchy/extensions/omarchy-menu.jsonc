@@ -102,7 +102,7 @@
   "power.wallpaper.sunlight-bamboos": {"icon": "", "label": "Sunlight Bamboos", "checked": "[[ $(readlink \"$HOME/.local/state/omarchy/current/background-video\") == */sunlight-bamboos.* ]]", "action": "omarchy-bg-video-set sunlight-bamboos"},
   "power.wallpaper.zen-bamboo-forest": {"icon": "", "label": "Zen Bamboo Forest", "checked": "[[ $(readlink \"$HOME/.local/state/omarchy/current/background-video\") == */zen-bamboo-forest.* ]]", "action": "omarchy-bg-video-set zen-bamboo-forest"},
   "power.wallpaper.bliss": {"icon": "", "label": "Bliss", "checked": "[[ $(readlink \"$HOME/.local/state/omarchy/current/background-video\") == */bliss.* ]]", "action": "omarchy-bg-video-set bliss"},
-  "power.screensaver": {"icon": "󱄄", "label": "Screensaver", "action": "omarchy-launch-screensaver force"},
+  "power.screensaver": {"parent": "unlisted", "icon": "󱄄", "label": "Screensaver", "action": "omarchy-launch-screensaver force"},
   "power.lock": {"icon": "", "label": "Lock", "action": "omarchy-system-lock"},
   "power.suspend": {"icon": "󰒲", "label": "Suspend", "when": "! omarchy-toggle-enabled suspend-off", "action": "systemctl suspend"},
   "power.hibernate": {"icon": "󰤁", "label": "Hibernate", "when": "omarchy-hibernation-available", "action": "systemctl hibernate"},
