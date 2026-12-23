@@ -72,6 +72,9 @@ fi
 # up to about twenty seconds, and when it never does they say so once
 # instead of six times. A pull that still fails prints git's own error
 # line, not a guess at the reason.
+# What a pull can hide, each with a line of its own (2026-12-23): an
+# uncommitted edit that conflicts with the update, commits that were never
+# pushed, and pulled files that do nothing until install.sh runs.
 # NOTE: a pulled dotfiles change is on disk but not reloaded (Emacs
 # daemon, hypr) -- reload deliberately. The aspell dictionary commits
 # and pushes itself first (shell/dict-commit.sh): it is a tracked file
@@ -83,32 +86,100 @@ fi
 # Arguments pass through, so `auto --resume' works. Claude exits back
 # to this shell.
 auto() {
-  local r before err
+  local r tmp i n
+  local -a repos
+  repos=("$HOME/code/dotfiles" "$HOME/code/dotfiles-private"
+         "$HOME/code/homelab" "$HOME/scholarship/website"
+         "$HOME/scholarship/research-public"
+         "$HOME/projects/philwebring")
   # The personal dictionary rewrites itself as words are taken: commit
   # it now, which catches a word taken while the laptop was offline.
   "$HOME/code/dotfiles/shell/dict-commit.sh"
   if _auto_github_up; then
-    for r in "$HOME/code/dotfiles" "$HOME/code/dotfiles-private" \
-             "$HOME/code/homelab" "$HOME/scholarship/website" \
-             "$HOME/scholarship/research-public" \
-             "$HOME/projects/philwebring"; do
-      [ -d "$r/.git" ] || continue
-      before=$(git -C "$r" rev-parse HEAD)
-      if ! err=$(timeout 20 git -C "$r" pull --ff-only --autostash -q 2>&1 >/dev/null); then
-        # git's own reason, its fatal/error line; none means nothing
-        # came back before the timeout.
-        err=$(printf '%s\n' "$err" | sed -nE 's/^(fatal|error): //p' | head -n1)
-        echo "auto: $(basename "$r") — pull failed: ${err:-timed out}"
-        continue
-      fi
-      if [ "$before" != "$(git -C "$r" rev-parse HEAD)" ]; then
-        echo "auto: $(basename "$r") updated"
-      fi
-    done
+    # The pulls run side by side (about 0.6s for six, against 2.6s one
+    # after another, 2026-12-23). Each writes its lines to a file of its
+    # own and the files print in list order, so the output reads the same
+    # as it did. The subshell keeps the job notices of an interactive
+    # shell off the screen. No temp dir: pull one after another instead.
+    if tmp=$(mktemp -d 2>/dev/null); then
+      (
+        i=0
+        for r in "${repos[@]}"; do
+          i=$((i + 1))
+          [ -d "$r/.git" ] || continue
+          _auto_pull_one "$r" >"$tmp/$i" 2>&1 &
+        done
+        wait
+      )
+      n=${#repos[@]}
+      i=0
+      while [ "$i" -lt "$n" ]; do
+        i=$((i + 1))
+        [ -s "$tmp/$i" ] && cat "$tmp/$i"
+      done
+      rm -rf "$tmp"
+    else
+      for r in "${repos[@]}"; do
+        [ -d "$r/.git" ] || continue
+        _auto_pull_one "$r"
+      done
+    fi
   else
     echo "auto: GitHub unreachable — nothing pulled"
   fi
+  # Commits that exist only on this laptop. It is not a home for anything
+  # long-term, so say so, once per repo. Local, so it runs offline too.
+  # emacs is here although it is not pulled: it is where work most often
+  # waits.
+  for r in "${repos[@]}" "$HOME/code/emacs"; do
+    [ -d "$r/.git" ] || continue
+    n=$(git -C "$r" rev-list --count '@{u}..HEAD' 2>/dev/null) || continue
+    [ "${n:-0}" -gt 0 ] && echo "auto: $(basename "$r") — $n commit(s) not pushed"
+  done
   RM_CONFIG_PULLED=1 claude "$@"
+}
+
+# One repo's pull, and the lines `auto' prints for it. Nothing for the
+# common case, a repo that did not move.
+_auto_pull_one() {
+  local r="$1" name before err unmerged changed
+  name=$(basename "$r")
+  before=$(git -C "$r" rev-parse HEAD 2>/dev/null)
+  # No terminal prompt: with an expired login git would wait for a user
+  # name it cannot show, and each repo would sit out its whole timeout.
+  # This way the pull fails at once and git's reason is printed.
+  if ! err=$(GIT_TERMINAL_PROMPT=0 timeout 20 git -C "$r" pull --ff-only --autostash -q 2>&1 >/dev/null); then
+    # git's own reason, its fatal/error line; none means nothing
+    # came back before the timeout.
+    err=$(printf '%s\n' "$err" | sed -nE 's/^(fatal|error): //p' | head -n1)
+    echo "auto: $name — pull failed: ${err:-timed out}"
+    return
+  fi
+  [ "$before" = "$(git -C "$r" rev-parse HEAD 2>/dev/null)" ] && return
+  echo "auto: $name updated"
+  # --autostash puts an uncommitted change back after the pull. When the
+  # pull changed the same lines, that conflicts, and git still exits 0:
+  # the file is left with conflict markers in it and the change stays in
+  # the stash. Unmerged paths are the sign, whatever the language of
+  # git's message.
+  unmerged=$(git -C "$r" diff --name-only --diff-filter=U 2>/dev/null | paste -sd' ' -)
+  if [ -n "$unmerged" ]; then
+    echo "auto: $name — YOUR UNCOMMITTED EDIT CONFLICTS with the update: $unmerged"
+    echo "auto: $name — the file holds conflict markers; your version is in 'git stash' (autostash)"
+  fi
+  # The installers link files one by one and copy a few, so some pulled
+  # changes do nothing until install.sh runs: a file that came or went,
+  # the installers themselves, and the directories that are copied.
+  case $name in
+    dotfiles|dotfiles-private)
+      changed=$( { git -C "$r" diff --name-only --diff-filter=AD "$before" HEAD
+                   git -C "$r" diff --name-only "$before" HEAD |
+                     grep -E '^(install\.sh|systemd/|keyd/|udev/|fonts/|bin/|omarchy/shell\.)'
+                 } 2>/dev/null | sort -u | grep -c . )
+      [ "${changed:-0}" -gt 0 ] &&
+        echo "auto: $name — $changed pulled file(s) need ~/code/dotfiles/install.sh to take effect"
+      ;;
+  esac
 }
 
 # True once GitHub answers an unauthenticated ls-remote of the public
