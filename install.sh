@@ -51,7 +51,7 @@ install_linux_deps() {
     pm="$(detect_linux_pm)"
     if [ -z "$pm" ]; then
         echo "No supported package manager found (apt/dnf/pacman/zypper)."
-        echo "Install manually: neovim nodejs+npm zoxide gh zathura texlive (with latexmk) texlab"
+        echo "Install manually: neovim nodejs+npm zoxide gh texlive (with latexmk) texlab"
         exit 1
     fi
     echo "==> Detected package manager: $pm"
@@ -59,17 +59,17 @@ install_linux_deps() {
     case "$pm" in
         apt)
             sudo apt-get update
-            sudo apt-get install -y neovim nodejs npm zoxide zathura texlive-full texlab kitty tmux jq zsh zsh-autosuggestions zsh-syntax-highlighting
+            sudo apt-get install -y neovim nodejs npm zoxide texlive-full texlab kitty tmux jq zsh zsh-autosuggestions zsh-syntax-highlighting
             if ! command -v gh &>/dev/null; then
                 echo "==> gh not in default apt repos; see https://github.com/cli/cli/blob/trunk/docs/install_linux.md"
             fi
             ;;
         dnf)
-            sudo dnf install -y neovim nodejs npm zoxide gh zathura texlive-scheme-full texlab kitty tmux jq zsh zsh-autosuggestions zsh-syntax-highlighting
+            sudo dnf install -y neovim nodejs npm zoxide gh texlive-scheme-full texlab kitty tmux jq zsh zsh-autosuggestions zsh-syntax-highlighting
             ;;
         pacman)
             sudo pacman -S --needed --noconfirm \
-                neovim emacs-wayland nodejs-lts-jod npm zoxide fzf github-cli zathura zathura-pdf-mupdf texlive-meta texlab kitty tmux yazi glow jq rclone ddgr quickshell eza keyd syncthing \
+                neovim emacs-wayland nodejs-lts-jod npm zoxide fzf github-cli texlive-meta texlab kitty tmux yazi glow jq rclone ddgr quickshell eza keyd syncthing \
                 pandoc-cli qpdf poppler-glib aspell aspell-en ttf-jetbrains-mono-nerd ttf-liberation ttf-roboto-mono \
                 zsh zsh-autosuggestions zsh-syntax-highlighting \
                 bitwarden bitwarden-cli
@@ -81,7 +81,7 @@ install_linux_deps() {
             sudo pacman -D --asexplicit qpdf poppler-glib >/dev/null
             ;;
         zypper)
-            sudo zypper install -y neovim nodejs npm zoxide gh zathura texlive-scheme-full kitty tmux jq zsh zsh-autosuggestions zsh-syntax-highlighting
+            sudo zypper install -y neovim nodejs npm zoxide gh texlive-scheme-full kitty tmux jq zsh zsh-autosuggestions zsh-syntax-highlighting
             command -v texlab &>/dev/null || \
                 echo "==> texlab not in zypper repos; install from https://github.com/latex-lsp/texlab/releases"
             ;;
@@ -215,13 +215,6 @@ if [ -e ~/.config/kitty ] && [ ! -L ~/.config/kitty ]; then
     mv ~/.config/kitty ~/.config/kitty.bak
 fi
 ln -sfn "$DOTFILES_DIR/kitty" ~/.config/kitty
-
-echo "==> Symlinking zathura config"
-if [ -e ~/.config/zathura ] && [ ! -L ~/.config/zathura ]; then
-    echo "Backing up existing ~/.config/zathura to ~/.config/zathura.bak"
-    mv ~/.config/zathura ~/.config/zathura.bak
-fi
-ln -sfn "$DOTFILES_DIR/zathura" ~/.config/zathura
 
 echo "==> Symlinking tmux config"
 if [ -e ~/.config/tmux ] && [ ! -L ~/.config/tmux ]; then

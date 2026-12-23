@@ -19,9 +19,20 @@ playwright-cli
 # Containers
 podman
 
-# Viewers and extras. zathura and Emacs pdf-tools read PDFs here.
+# Viewers and extras. Emacs pdf-tools and Zotero read PDFs here.
 papers
 omaview
 omarchy-screensaver
 omarchy-themes-loops
 kmscon
+
+# Theme maker (arrived 2026-12-23). The mornye theme is hand-written.
+aether
+
+# Markdown slide editor (Omarchy 4.6, 2026-12-04)
+hype
+
+# Omarchy extras, not used (2026-12-23)
+gliff
+monologue
+disktree-bin

@@ -98,7 +98,7 @@ usage: paperdiff [options] <slug> <the copy he has>
   -o out.pdf     where to write it
                  (default: ~/Documents/<slug>/<slug>-diff.pdf)
   --single       build at the paper's own spacing, not doublespace's
-  --no-open      do not open the result in zathura
+  --no-open      do not open the result in the PDF viewer
   --keep         keep the scratch build tree and print its path
 EOF
   exit 1
@@ -399,7 +399,7 @@ printf 'paperdiff: wrote %s (%s pages, %s)\n' "$out" \
   "$([ "$spacing" = double ] && echo 'double spaced' || echo "the paper's own spacing")"
 if [ "$keep" -eq 1 ]; then printf 'paperdiff: scratch tree at %s\n' "$tmp"; fi
 
-if [ "$open" -eq 1 ] && command -v zathura >/dev/null && [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then
-  zathura "$out" >/dev/null 2>&1 &
+if [ "$open" -eq 1 ] && command -v xdg-open >/dev/null && [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then
+  xdg-open "$out" >/dev/null 2>&1 &
   disown 2>/dev/null || true
 fi

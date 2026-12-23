@@ -2,7 +2,9 @@ return {
   "lervag/vimtex",
   lazy = false,
   init = function()
-    vim.g.vimtex_view_method = vim.fn.has("macunix") == 1 and "skim" or "zathura"
+    -- Linux has no PDF viewer of its own since zathura went (2026-12-23):
+    -- "general" hands the PDF to xdg-open, which is Emacs pdf-tools.
+    vim.g.vimtex_view_method = vim.fn.has("macunix") == 1 and "skim" or "general"
     vim.g.vimtex_compiler_method = "latexmk"
     vim.g.vimtex_compiler_latexmk = {
       aux_dir = "",
@@ -31,7 +33,7 @@ return {
     -- Idempotent: re-running while compilation is already live just refreshes
     -- the viewer rather than toggling latexmk off (which is what bare
     -- :VimtexCompile would do). View call is deferred so the first invocation
-    -- on a fresh buffer has time to produce a PDF before zathura opens.
+    -- on a fresh buffer has time to produce a PDF before the viewer opens.
     vim.api.nvim_create_user_command("Compile", function()
       vim.cmd("write")
       local ok, running = pcall(vim.fn["vimtex#compiler#is_running"])
