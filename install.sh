@@ -436,12 +436,8 @@ if [ "$OS" = "Linux" ]; then
         touch ~/.config/chromium-flags.conf
         omarchy-install-chromium-google-account
     fi
-    # Extra packages I always want present on an Omarchy box. Aether is in
-    # the omarchy pacman repo (theme creator); zoom is AUR-only.
-    if command -v omarchy-pkg-add &>/dev/null; then
-        echo "==> Ensuring Aether (Omarchy theme creator) is installed"
-        omarchy-pkg-add aether
-    fi
+    # Extra packages I always want present on an Omarchy box. zoom is
+    # AUR-only.
     if command -v yay &>/dev/null && ! pacman -Q zoom &>/dev/null; then
         echo "==> Installing Zoom from AUR"
         yay -S --noconfirm zoom

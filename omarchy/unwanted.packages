@@ -21,12 +21,12 @@ podman
 
 # Viewers and extras. Emacs pdf-tools and Zotero read PDFs here.
 papers
-omaview
 omarchy-screensaver
 omarchy-themes-loops
 kmscon
 
-# Theme maker (arrived 2026-12-23). The mornye theme is hand-written.
+# Theme maker. install.sh installed it until 2026-12-23; not used, the
+# mornye theme is hand-written.
 aether
 
 # Markdown slide editor (Omarchy 4.6, 2026-12-04)
