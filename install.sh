@@ -479,7 +479,11 @@ if [ "$OS" = "Linux" ]; then
     # header. Enable here rather than in the unit loop's pass because on a
     # first run the unit is copied before this binary exists. Joining the
     # network is a one-time per-machine step with a setup key (a secret,
-    # so it never goes in this repo): sudo netbird up --setup-key <key>
+    # so it never goes in this repo):
+    #   sudo netbird up --network-monitor=true --setup-key <key>
+    # The network monitor is off by default on Linux. Without it the mesh
+    # keeps its old paths after a Wi-Fi change and drops most packets
+    # until `netbird down && netbird up`.
     if command -v yay &>/dev/null && ! pacman -Q netbird-bin &>/dev/null; then
         echo "==> Installing NetBird from AUR"
         yay -S --noconfirm netbird-bin
