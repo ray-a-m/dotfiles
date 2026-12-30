@@ -1001,6 +1001,52 @@ texclear() {
   latexmk -pdf -interaction=nonstopmode
 }
 
+# List every key the Emacs config binds, in the terminal.
+# Usage: keybinds          → all of them, by the place each works in
+#        keybinds <word>   → the lines that contain <word> (key, command or text)
+# The list comes from the config itself (tools/keybinds-inventory.el in the
+# emacs repo, run in batch), so it cannot drift from the code. That run takes
+# some seconds, so the output is kept in the cache and made again only when a
+# .el file of the config is newer than it.
+keybinds() {
+  local repo="$HOME/code/emacs"
+  local cache="${XDG_CACHE_HOME:-$HOME/.cache}/emacs-keybinds.txt"
+  if [[ ! -f "$repo/tools/keybinds-inventory.el" ]]; then
+    echo "keybinds: no emacs repo at $repo" >&2
+    return 1
+  fi
+  if [[ ! -s "$cache" ]] || [[ -n "$(find "$repo/runtime" "$repo/tools/keybinds-inventory.el" \
+        -name '*.el' -newer "$cache" -print -quit 2>/dev/null)" ]]; then
+    echo "keybinds: the config changed, reading it again (some seconds)..." >&2
+    local work
+    work="$(mktemp -d)" || return 1
+    if (cd "$repo" && RM_EMACS_VALIDATE=1 \
+          RM_EMACS_STATE_DIR="$work/state" RM_EMACS_CACHE_DIR="$work/cache" \
+          emacs -Q --batch -l runtime/early-init.el -l runtime/init.el \
+            -l tools/keybinds-inventory.el -f rm-keybinds-custom-print \
+            >"$work/out" 2>"$work/err") && [[ -s "$work/out" ]]; then
+      mkdir -p "$(dirname "$cache")" && mv "$work/out" "$cache"
+      rm -rf "$work"
+    else
+      echo "keybinds: Emacs could not load the config:" >&2
+      tail -n 5 "$work/err" >&2
+      rm -rf "$work"
+      return 1
+    fi
+  fi
+  # A terminal gets lines cut to its width; a pipe gets them whole.
+  local width=0
+  [[ -t 1 ]] && width="${COLUMNS:-0}"
+  awk -v q="$*" -v w="$width" '
+    BEGIN { q = tolower(q) }
+    function show(s) { print (w > 0 ? substr(s, 1, w) : s) }
+    /^[^ ]/ { head = $0; next }
+    /^  / && (q == "" || index(tolower($0), q)) {
+      if (head != "") { if (shown) print ""; show(head); head = ""; shown = 1 }
+      show($0)
+    }' "$cache"
+}
+
 # Build a double-spaced, narrower-margin copy of a paper for handoff. Runs
 # from the paper folder; output goes to ~/Documents so the paper folder stays
 # clean. No wrapper file persists — overrides are passed inline via \def.
