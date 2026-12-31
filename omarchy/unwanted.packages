@@ -36,3 +36,8 @@ hype
 gliff
 monologue
 disktree-bin
+
+# Terminal workspace manager for coding agents. Tried with firstmate in
+# 2026-07; never used. install.sh installed the AUR build until 2026-12-31.
+herdr
+herdr-app

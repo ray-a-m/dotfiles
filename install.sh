@@ -244,23 +244,6 @@ fi
 # quickshell/ dir stays in the repo as pre-Quattro reference only, so no
 # ~/.config/quickshell symlink is created anymore.
 
-# herdr config. Per-file (not dir-level) because ~/.config/herdr/ also holds
-# runtime state — sockets, logs, session.json — that must stay machine-local.
-if [ -d "$DOTFILES_DIR/herdr" ]; then
-    echo "==> Symlinking herdr config"
-    mkdir -p ~/.config/herdr
-    for src in "$DOTFILES_DIR"/herdr/*; do
-        [ -e "$src" ] || continue
-        name="$(basename "$src")"
-        dst="$HOME/.config/herdr/$name"
-        if [ -e "$dst" ] && [ ! -L "$dst" ]; then
-            mv "$dst" "$dst.bak.$(date +%s)"
-            echo "Backed up $dst"
-        fi
-        ln -sfn "$src" "$dst"
-    done
-fi
-
 echo "==> Symlinking XDG default-application files"
 for f in xdg-terminals.list mimeapps.list; do
     src="$DOTFILES_DIR/xdg/$f"
@@ -464,14 +447,6 @@ if [ "$OS" = "Linux" ]; then
     if command -v yay &>/dev/null && ! pacman -Q beeper-bin &>/dev/null; then
         echo "==> Installing Beeper from AUR"
         yay -S --noconfirm beeper-bin
-    fi
-    # herdr: agent-aware terminal multiplexer, evaluated as firstmate's
-    # pane backend and a standalone tool. The pi coding agent itself is
-    # Omarchy-provided (install/packaging/npx.sh), so it needs no install
-    # here; only its packages (pi-rlm) and config are dotfiles-tracked.
-    if command -v yay &>/dev/null && ! pacman -Q herdr-bin &>/dev/null; then
-        echo "==> Installing herdr from AUR"
-        yay -S --noconfirm herdr-bin
     fi
     # NetBird: WireGuard mesh VPN client. The daemon runs from our own
     # systemd/system/netbird.service (installed by the unit flow above),

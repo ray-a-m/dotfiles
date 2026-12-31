@@ -75,10 +75,8 @@ o.bind("XF86PowerOff", "Power menu", "omarchy-menu toggle power", { locked = tru
 -- from a stray chord; `omarchy-bar` still toggles it when wanted.
 hl.unbind("SUPER + SHIFT + SPACE")
 
--- herdr is installed (reinstated post-Quattro), but keeps its pre-Quattro
--- workflow: launched by hand in a bare terminal, driven by its own
--- alt+space prefix (herdr/config.toml) — no Hyprland binds. So the Quattro
--- defaults stay unbound: SUPER+CTRL+K (herdr keybindings menu), and
+-- herdr is not used here (removed 2026-12-31), so its Quattro default,
+-- SUPER+CTRL+K (the herdr keybindings menu), stays unbound;
 -- SUPER+CTRL+RETURN is rebound to a plain terminal above. omacalc is not
 -- installed; its default is dead too.
 hl.unbind("SUPER + CTRL + K")
